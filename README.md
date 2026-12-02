@@ -103,7 +103,7 @@ ECG-AI-AGENT/
 ├── week05-local-first-design/ README(설계서), 블로그, 발표 대본
 ├── week06-ollama/             README, 블로그, 발표 대본, 첫 분석 스크립트
 ├── week07-ecg-pipeline/       README, 블로그, 발표 대본, 부록, 파이프라인·플러그인 코드
-└── week08-modeling/           README, 블로그, 세그먼트·특징·모델 비교 코드
+└── week08-modeling/           README, 블로그, 발표 대본, 세그먼트·특징·모델 비교 코드
 ```
 
 ## 실행해보려면
@@ -128,3 +128,7 @@ ECG-AI-AGENT/
 - 9주차: **출구 필터**. 외부 API 모델에는 집계만 나가게 하고, 일부러 원본을 내보내게 시켜서 막히는지 시험
 - 10주차: 통합 시연, 로컬 모델 크기별 비교
 - 이후: Claude Code에서 에이전트 실행 과정을 추적하는 **trajectory 플러그인**
+
+## 라이선스
+
+코드와 글은 [MIT License](LICENSE)를 따릅니다. 심전도 데이터는 포함하지 않으며, 데이터 이용 조건은 [PhysioNet 데이터 페이지](https://physionet.org/content/leipzig-heart-center-ecg)를 따릅니다.

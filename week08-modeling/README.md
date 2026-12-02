@@ -1,7 +1,7 @@
 # Week 8 · 분류 모델 공정 비교와 2차 의견 구조
 
 - 작성자: 최희진 (@hjchoidata)
-- 글: [blog.md](blog.md)
+- 글: [blog.md](blog.md) · 발표 대본: [presentation.md](presentation.md)
 
 10초 심전도 조각을 **정상 / SVT / VT**로 분류했습니다.
 
