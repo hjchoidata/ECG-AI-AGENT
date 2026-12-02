@@ -1,0 +1,15 @@
+# ECG Local preset: Minimal mode 복사본의 agent.cordis.yml 맨 아래에 이 블록을 붙인다
+#
+# 파일 배치
+#   C:\Users\<you>\.dsh\.agent-presets\<ECG Local 폴더>\
+#   ├── preset.yml          (name: ECG Local 로 바꾸기)
+#   ├── agent.cordis.yml    (Minimal 복사 + 아래 블록)
+#   └── plugins\
+#       └── ecg-tools.js
+
+- id: ecg-tools
+  name: ./plugins/ecg-tools.js
+  config:
+    python: 'C:\path\to\miniconda3\envs\ecg\python.exe'
+    labDir: 'C:\Users\<you>\ecg-lab'
+    seconds: 60

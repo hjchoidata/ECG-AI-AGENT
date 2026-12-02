@@ -1,0 +1,21 @@
+# 심전도 데이터와 중간 결과는 올리지 않는다
+data/
+work/
+*.dat
+*.hea
+*.atr
+*.npz
+
+# 인증 정보
+.env
+*.token
+credentials*.json
+
+# 파이썬
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+
+# OS
+.DS_Store
+Thumbs.db

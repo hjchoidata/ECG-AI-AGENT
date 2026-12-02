@@ -1,0 +1,19 @@
+# week3-lab preset: standard의 agent.cordis.yml을 복사한 뒤 맨 아래에 이 블록만 추가
+# 파일 배치
+#   C:\Users\<you>\.dsh\.agent-presets\week3-lab\
+#   ├── preset.yml
+#   ├── agent.cordis.yml   (standard 복사 + 아래 블록)
+#   └── plugins\
+#       ├── ecg-record-info.js
+#       └── segments-check.js
+
+- id: ecg-tools-group
+  name: cordis:group
+  group: true
+  # 그룹 전체를 끄는 비교 실험 때 아래 줄 주석을 푼다
+  # disabled: true
+  config:
+    - id: ecg-record-info
+      name: ./plugins/ecg-record-info.js
+    - id: segments-check
+      name: ./plugins/segments-check.js

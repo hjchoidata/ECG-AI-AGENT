@@ -1,0 +1,39 @@
+# week4-lab preset: standard 복사본(dfdfe)의 agent.cordis.yml 맨 아래에 이 블록을 붙인다
+# 파일 배치
+#   C:\Users\<you>\.dsh\.agent-presets\week4-lab\
+#   ├── preset.yml
+#   ├── agent.cordis.yml   (dfdfe 복사 + 아래 블록)
+#   └── plugins\
+#       └── shell-probe.js
+
+# ── 실험 1: 그룹 밖 → 호스트의 ctx.shell (세션 모드를 따르는지 확인)
+- id: probe-host
+  name: ./plugins/shell-probe.js
+  config:
+    toolName: probe_host
+    workDir: 'C:\Users\<you>\week4-lab'
+    outsideDir: 'C:\Users\<you>\week4-outside'
+
+# ── 실험 2: 그룹 전용 셸 + 그룹 전용 정책(read-only)
+#    shell, sandboxPolicy 두 Service를 이 그룹 안에서만 따로 둔다
+#    sandbox, subprocess는 호스트 것을 그대로 쓴다 (중복 등록 금지)
+- id: ro-group
+  name: cordis:group
+  group: true
+  isolate:
+    shell: true
+    sandboxPolicy: true
+  config:
+    - id: ro-sandbox-policy
+      name: '@deepseek-ai/dsh-sandbox-policy'
+      config:
+        mode: read-only
+        workspaceRoot: 'C:\Users\<you>\week4-lab'
+    - id: ro-pwsh-sandbox
+      name: '@deepseek-ai/dsh-pwsh-sandbox'
+    - id: probe-ro
+      name: ./plugins/shell-probe.js
+      config:
+        toolName: probe_ro
+        workDir: 'C:\Users\<you>\week4-lab'
+        outsideDir: 'C:\Users\<you>\week4-outside'
