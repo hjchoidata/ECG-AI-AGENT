@@ -110,7 +110,7 @@ ECG-AI-AGENT/
 ├── week06-ollama/             README, 블로그, 발표 대본, 첫 분석 스크립트
 ├── week07-ecg-pipeline/       README, 블로그, 발표 대본, 부록, 파이프라인·플러그인 코드
 ├── week08-modeling/           README, 블로그, 발표 대본, 세그먼트·특징·모델 비교 코드
-└── week09-detection-exit-filter/ README, 탐지·평가·출구 필터 코드, DSH 플러그인과 Report preset
+└── week09-detection-exit-filter/ README, 블로그, 발표 대본, 탐지·평가·출구 필터 코드, DSH 플러그인과 Report preset
 ```
 
 ## 실행해보려면
