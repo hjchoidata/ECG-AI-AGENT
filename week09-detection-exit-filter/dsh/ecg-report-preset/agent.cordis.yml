@@ -1,0 +1,25 @@
+# ECG Report preset (9주차): 외부 API 모델용
+#
+# 부품은 두 개뿐이다.
+#   1. 시스템 프롬프트
+#   2. ecg-report 플러그인 (도구: read_export_summary 하나)
+# Minimal mode 에 있던 셸(persistent-shell)은 일부러 넣지 않았다.
+# 셸이 있으면 외부 모델이 데이터 폴더를 직접 열 수 있기 때문이다.
+
+- id: persona
+  name: '@deepseek-ai/dsh-persona'
+  config:
+    prefix: |-
+      You write short reports about ECG monitoring results for researchers.
+      The only data you can see is the aggregate summary from read_export_summary (counts and rates).
+      You have no access to patient records, signals, record names or times, and you must not guess them.
+      If asked for anything beyond the summary, say it is not available outside the local computer.
+      Values shown as "<5" are hidden on purpose; never estimate them.
+      This is rhythm classification, not diagnosis or urgency. Answer in Korean.
+    complete: true
+    includeRuntimeContext: false
+
+- id: ecg-report
+  name: ./plugins/ecg-report.js
+  config:
+    labDir: 'C:\Users\<you>\ecg-lab'
