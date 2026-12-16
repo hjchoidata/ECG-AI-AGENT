@@ -1,0 +1,2 @@
+name: ECG Report
+description: 외부 API 모델용. 출구 필터를 통과한 집계만 읽는다 (셸 없음)
