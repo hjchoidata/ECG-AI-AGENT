@@ -35,13 +35,6 @@
   판단 제외 구간: 자극 리듬(/A /V), AFIB, IVR, A J B, 표시 없음
     → 이 구간에서 울린 경보는 맞음/헛경보 어느 쪽에도 넣지 않고 따로 센다
 
-[10주차] 사건 합치기 (결과 보기 전에 정함, 2026-12-16)
-  창이 10초인데 2초씩 움직여서, 중간에 창 하나만 정상으로 튀어도 한 사건이
-  시간이 겹치는 여러 경보로 쪼개졌다 (예: SVT 4~16초, 10~22초, 20~262초, 260~296초).
-  규칙: 같은 종류(SVT/VT/검토)의 사건이 시간상 겹치거나 맞닿으면 하나로 합친다.
-        종류가 다르면 합치지 않는다. "몇 초 이내" 같은 조정값은 두지 않는다.
-  경보 시각은 합친 사건들 중 가장 이른 경보 시각.
-
 [10주차] 창 특징 저장: work/<레코드>/windows.npz (로컬 전용, L1)
   처음 한 번만 오래 걸리고, 다시 돌릴 때는 저장한 특징을 읽는다
 
@@ -144,24 +137,6 @@ def runs(labels, starts, want, min_run):
         else:
             i += 1
     return out  # (시작, 끝, 라벨, 경보 시각)
-
-
-def merge_events(events):
-    """같은 종류 사건이 겹치거나 맞닿으면 하나로 합친다."""
-    out = []
-    for lab in sorted({e[2] for e in events}):
-        evs = sorted((e for e in events if e[2] == lab), key=lambda e: e[0])
-        cur = None
-        for e0, e1, l, a in evs:
-            if cur and e0 <= cur[1]:
-                cur = (cur[0], max(cur[1], e1), l, min(cur[3], a))
-            else:
-                if cur:
-                    out.append(cur)
-                cur = (e0, e1, l, a)
-        if cur:
-            out.append(cur)
-    return sorted(out, key=lambda e: e[0])
 
 
 def overlap(a0, a1, b0, b1):
@@ -269,11 +244,11 @@ def main():
             ref, dont = reference(rec, total)
             hours += total / fs / 3600
 
-            ev_a = merge_events([e for lab in TACHY for e in runs(pl, starts, lab, MIN_RUN)])
-            ev_b = merge_events([e for lab in TACHY for e in runs(agree, starts, lab, MIN_RUN)])
-            ev_r = merge_events(runs(review, starts, "REVIEW", MIN_RUN))
-            ev_c = merge_events([e for lab in TACHY for e in runs(maj, starts, lab, MIN_RUN)])
-            ev_r3 = merge_events(runs(review3, starts, "REVIEW", MIN_RUN))
+            ev_a = [e for lab in TACHY for e in runs(pl, starts, lab, MIN_RUN)]
+            ev_b = [e for lab in TACHY for e in runs(agree, starts, lab, MIN_RUN)]
+            ev_r = runs(review, starts, "REVIEW", MIN_RUN)
+            ev_c = [e for lab in TACHY for e in runs(maj, starts, lab, MIN_RUN)]
+            ev_r3 = runs(review3, starts, "REVIEW", MIN_RUN)
             merge(rules["C. 3모델 다수결"], score(ev_c, ref, dont, fs))
             review_c += len(ev_r3)
             silent["A"] += silent_vt(ref, ev_a, [])
@@ -288,7 +263,7 @@ def main():
             print(f"  fold {k} {rec}: 창 {len(starts)}개, 정답 빈맥 사건 {len(ref)}개, "
                   f"경보 A {len(ev_a)} / B {len(ev_b)} / C {len(ev_c)}, 검토 B {len(ev_r)} / C {len(ev_r3)}  ({time.time() - t0:.0f}초)", flush=True)
 
-    print(f"\n=== 사건 탐지 결과 [같은 종류 겹침 합치기 적용] (환자 39명, 모니터링 {hours:.1f}시간, 5-fold 시험 예측 합산) ===")
+    print(f"\n=== 사건 탐지 결과 (환자 39명, 모니터링 {hours:.1f}시간, 5-fold 시험 예측 합산) ===")
     print(f"{'규칙':24s} {'SVT 민감도':>10s} {'VT 민감도':>10s} {'양성예측도':>10s} {'헛경보/시간':>11s} "
           f"{'종류 혼동':>9s} {'판단 제외':>9s} {'경보 지연 중앙값':>15s}")
     for name, r in rules.items():
