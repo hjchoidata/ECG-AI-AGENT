@@ -25,6 +25,9 @@ dsh/
 n8n/
   n8n_recheck.js       재검사 Code 노드. 출구 필터와 같은 규칙을 JavaScript로
   start-n8n.bat        127.0.0.1 전용, 사용 통계 끔, 파일 접근은 export 폴더만
+leaktest/
+  leaktest_compare.py  시험 파일 11개로 Python 판정과 n8n 기대 판정 비교 (바로 실행 가능)
+  cases/*.json         일부러 망가뜨린 파일. 숫자는 전부 가짜
 ```
 
 8주차 `ecg_features.py`, `ecg_make_segments.py`, `ecg_train_compare.py`와 `work/features.csv`가 같은 폴더에 있어야 합니다.
@@ -100,8 +103,3 @@ export/summary.json → [검사: JS 재검사] → If 통과 → [요청] → Ol
 - n8n은 SSRF 보호 기본값이 꺼져 있어, 워크플로에 노드를 추가하면 어떤 주소로든 요청 가능. 지금 경계는 **설정이 아니라 워크플로 설계**에 있음
 - **아직 못 막는 추론**: 세 칸이 모두 숫자로 보이면 "VT와 SVT가 둘 다 있던 기록 수"를 계산할 수 있음. 예: 전체 20, VT 8, SVT 9, 경보 없음 5 → 8 + 9 − (20 − 5) = **2**. 각 칸은 규칙을 통과하지만 가려야 할 작은 수가 드러남. Python과 n8n 검사 둘 다 통과시킴 (기록이 적은 지금 출력에서는 칸이 가려져 해당 없음)
 - 환자 39명, 공개 데이터 하나. 의료기기가 아니며 결과는 리듬 분류일 뿐 진단이나 응급도 판단이 아님
-
-## 추가 예정 (노트북에서 옮길 파일)
-
-- `n8n/workflow.json`: 워크플로 내보내기 (자격 증명 없음 확인 후)
-- `leaktest/*.json` (11개, 가짜 숫자)과 `leaktest_compare.py`
