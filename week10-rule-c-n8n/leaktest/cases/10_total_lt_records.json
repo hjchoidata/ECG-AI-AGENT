@@ -1,11 +1,11 @@
 {
   "records_included": 20,
-  "monitored_hours": 3.5,
-  "records_with_vt_alarm": 8,
-  "records_with_svt_alarm": 9,
+  "monitored_hours": 9.5,
+  "records_with_vt_alarm": "<5",
+  "records_with_svt_alarm": 8,
   "records_with_review": "<5",
-  "records_without_alarm": "hidden",
-  "vt_alarms_total": 30,
+  "records_without_alarm": 10,
+  "vt_alarms_total": 27,
   "svt_alarms_total": 6,
   "review_total": "<5",
   "note": "Aggregate counts only. A record count is shown only when it and the remaining records are both 5 or more; otherwise it is <5 or hidden. Rhythm classification alarms only, not a clinical judgement or urgency."
