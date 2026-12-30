@@ -1,4 +1,4 @@
-# Week 12 · 경보 합치기와 재평가
+# Week 12 · 경보 합치기와 재평가, 로컬 검토 화면
 
 - 작성자: 최희진 (@hjchoidata)
 - 글: [blog.md](blog.md) · 발표 대본: [presentation.md](presentation.md)
@@ -30,12 +30,31 @@
 ```
 scripts/
   ecg_detect_eval.py   merge_events() 추가, A/B/C 모두 합친 뒤 채점
-  ecg_detect.py        DSH 도구용 탐지에도 같은 규칙 적용
+  ecg_detect.py        DSH 도구용 탐지에도 같은 규칙 적용. 사건마다 모델별 투표 수 저장
+view/
+  app.py               로컬 검토 화면 (Streamlit). 경보 위치, 파형, 모델별 투표, "밖으로 나가는 것"
+  .streamlit/config.toml  127.0.0.1 전용, 사용 통계 끔
+  start-view.bat       실행 파일
 ```
 
-10주차 `scripts/`의 같은 이름 파일을 대신합니다. 나머지 필요한 파일은 [10주차 README](../week10-rule-c-n8n)와 같습니다.
+`scripts/`는 10주차 `scripts/`의 같은 이름 파일을 대신합니다. 나머지 필요한 파일은 [10주차 README](../week10-rule-c-n8n)와 같습니다.
+
+## 로컬 검토 화면
+
+`view/` 안의 파일을 `ecg-lab/`에 두고 실행합니다. 읽기만 하고, 외부 AI나 외부 주소를 부르지 않습니다.
+
+```
+conda create -n ecg-view python=3.11 -y
+conda activate ecg-view
+python -m pip install streamlit wfdb plotly
+streamlit run app.py
+```
+
+탐지 환경(`ecg`)과 나눈 이유는 TabPFN 등 모델 패키지 버전이 바뀌지 않게 하기 위해서입니다.
 
 ## 한계
+
+- 맞닿은 두 사건이 하나로 합쳐질 수 있음 (짧은 빈맥이 반복되는 기록)
 
 - VT 32/99는 여전히 경보도 검토도 없이 지나감
 - 조금이라도 겹치면 찾은 것으로 세므로, 긴 경보 하나가 짧은 사건 여러 개를 찾은 것이 될 수 있음

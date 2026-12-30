@@ -29,7 +29,7 @@ warnings.filterwarnings("ignore")
 os.environ.setdefault("TABPFN_MODEL_VERSION", "v2")
 
 import ecg_pipeline as P  # noqa: E402
-from ecg_detect_eval import MIN_RUN, TACHY, merge_events, record_windows, runs  # noqa: E402
+from ecg_detect_eval import MIN_RUN, TACHY, WIN, merge_events, record_windows, runs  # noqa: E402
 from ecg_train_compare import LABELS, SEED, load  # noqa: E402
 
 MAX_LIST = 20  # 대화에 넣는 사건 목록 최대 개수 (로컬 모델 컨텍스트 보호)
@@ -72,6 +72,16 @@ def detect(record):
         ({"type": lab} if typed else {}) | {"start_sec": round(e0 / fs, 1), "end_sec": round(e1 / fs, 1)}
         for e0, e1, lab, _ in evs
     ]
+    # [12주차] 로컬 검토 화면용: 사건 안의 창에서 모델마다 몇 번 같은 의견이었나 (L1, 로컬 전용)
+    def with_votes(evs, items):
+        for (e0, e1, lab, _), it in zip(evs, items):
+            s = np.asarray(starts)
+            inside = (s >= e0) & (s + WIN <= e1)
+            want = "VT" if lab == "REVIEW" else lab
+            it["votes"] = {"windows": int(inside.sum()), "LightGBM": int((pl[inside] == want).sum()),
+                           "TabPFN": int((pt[inside] == want).sum()), "Logistic": int((po[inside] == want).sum())}
+        return items
+
     vt = sum(1 for e in alarms if e[2] == "VT")
     svt = sum(1 for e in alarms if e[2] == "SVT")
     if vt:
@@ -89,8 +99,8 @@ def detect(record):
         "vt_alarm_count": vt,
         "svt_alarm_count": svt,
         "review_count": len(reviews),
-        "alarms": to_list(alarms, True)[:MAX_LIST],
-        "review_needed": to_list(reviews, False)[:MAX_LIST],
+        "alarms": with_votes(alarms, to_list(alarms, True))[:MAX_LIST],
+        "review_needed": with_votes(reviews, to_list(reviews, False))[:MAX_LIST],
         "labels": {"overall": overall},
         "label_note": ("리듬 분류에 따른 경보이며 진단이나 응급도 판단이 아님. "
                        "세 모델(LightGBM, TabPFN, 로지스틱 회귀) 중 2개 이상이 같은 빈맥이라고 할 때 경보, "

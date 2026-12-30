@@ -1,0 +1,16 @@
+# 로컬 검토 화면 설정: 약속이 아니라 설정으로 막는다
+[server]
+address = "127.0.0.1"
+headless = false
+fileWatcherType = "none"
+
+[browser]
+gatherUsageStats = false
+
+[client]
+toolbarMode = "minimal"
+showErrorDetails = "none"
+
+[theme]
+base = "light"
+primaryColor = "#257de0"
