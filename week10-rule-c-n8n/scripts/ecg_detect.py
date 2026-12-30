@@ -10,8 +10,9 @@
   2. 기록 전체를 2초씩 밀며 10초 창 분류
   3. [10주차 규칙 C] 세 모델 중 2개 이상이 같은 빈맥이라고 2창 이상 이어지면 "경보",
      경보가 아닌데 한 모델이라도 VT 라고 하면 "검토 필요" (VT 보호). SVT 한 표는 무시
-     (9주차 규칙 B 대비 평가: 검토 필요 18.75 -> 8.46/시간, 조용히 지나간 VT 37 -> 32,
-      VT 사건 35 -> 49/99 찾음. 대신 헛경보 1.73 -> 2.55/시간)
+     (합치기 적용 후 규칙 B 대비: 검토 필요 12.57 -> 5.31/시간, 조용히 지나간 VT 37 -> 32,
+      VT 사건 35 -> 49/99 찾음. 대신 헛경보 1.68 -> 2.11/시간)
+  3-1. [10주차] 같은 종류 사건이 시간상 겹치거나 맞닿으면 하나로 합친다 (창 겹침으로 생긴 쪼개짐 제거)
   4. JSON 출력 + work/<레코드>/detect.json 저장 (출구 필터가 읽음)
 
 출력 등급: 사건 시각은 L1(개인 단위)이다. 로컬 모델에게만 주고, 외부로는 ecg_export.py 집계만 나간다.
@@ -28,7 +29,7 @@ warnings.filterwarnings("ignore")
 os.environ.setdefault("TABPFN_MODEL_VERSION", "v2")
 
 import ecg_pipeline as P  # noqa: E402
-from ecg_detect_eval import MIN_RUN, TACHY, record_windows, runs  # noqa: E402
+from ecg_detect_eval import MIN_RUN, TACHY, merge_events, record_windows, runs  # noqa: E402
 from ecg_train_compare import LABELS, SEED, load  # noqa: E402
 
 MAX_LIST = 20  # 대화에 넣는 사건 목록 최대 개수 (로컬 모델 컨텍스트 보호)
@@ -65,8 +66,8 @@ def detect(record):
         maj[(votes == lab).sum(axis=0) >= 2] = lab
     review = np.where((maj == "NON") & (votes == "VT").any(axis=0), "REVIEW", "NON")
 
-    alarms = sorted((e for lab in TACHY for e in runs(maj, starts, lab, MIN_RUN)), key=lambda e: e[0])
-    reviews = runs(review, starts, "REVIEW", MIN_RUN)
+    alarms = merge_events([e for lab in TACHY for e in runs(maj, starts, lab, MIN_RUN)])
+    reviews = merge_events(runs(review, starts, "REVIEW", MIN_RUN))
     to_list = lambda evs, typed: [
         ({"type": lab} if typed else {}) | {"start_sec": round(e0 / fs, 1), "end_sec": round(e1 / fs, 1)}
         for e0, e1, lab, _ in evs
